@@ -1,62 +1,31 @@
-from typing import Dict
-from datetime import datetime
-
 class PLCProgram:
-    def __init__(self, name, description):
+
+    def __init__(self,name):
         self.name = name
-        self.description = description
-        self.variables = []
-        self.st_code = ""
-        self.created = datetime.now().isoformat()
+        self.vars = []
+        self.code = ""
 
     def to_structured_text(self):
-        lines = [
-            f"PROGRAM {self.name}",
-            "VAR"
-        ]
+        lines = ["PROGRAM Auto","VAR"]
 
-        for v in self.variables:
-            lines.append(f"{v['name']} : BOOL;")
+        for v in self.vars:
+            lines.append(f"{v}: BOOL;")
 
-        lines += [
-            "END_VAR",
-            self.st_code,
-            "END_PROGRAM"
-        ]
-
+        lines += ["END_VAR",self.code,"END_PROGRAM"]
         return "\n".join(lines)
 
 
 class NLPLCCompiler:
 
-    def __init__(self):
-        self.handlers = {
-            "on": self._turn_on,
-            "off": self._turn_off
-        }
-
-    def compile(self, text: str) -> PLCProgram:
-        prog = PLCProgram("AutoProg", text)
+    def compile(self,text):
+        p = PLCProgram("Auto")
 
         if "on" in text:
-            self._turn_on(prog, text)
-        elif "off" in text:
-            self._turn_off(prog, text)
+            p.vars.append("MOTOR")
+            p.code += "MOTOR := TRUE;"
 
-        return prog
+        if "off" in text:
+            p.vars.append("MOTOR")
+            p.code += "MOTOR := FALSE;"
 
-    def _turn_on(self, prog, text):
-        device = self._get_device(text)
-
-        prog.variables.append({"name": device})
-        prog.st_code += f"{device} := TRUE;\n"
-
-    def _turn_off(self, prog, text):
-        device = self._get_device(text)
-
-        prog.variables.append({"name": device})
-        prog.st_code += f"{device} := FALSE;\n"
-
-    def _get_device(self, text):
-        words = text.split()
-        return words[-1].upper()
+        return p

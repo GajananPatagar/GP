@@ -1,19 +1,17 @@
-import sys
 from modules.brain_core import Brain
 
 def main():
-    print("=== GP AI SYSTEM START ===")
+    print("=== GP AI START ===")
 
     brain = Brain()
 
     while True:
-        query = input("\n>> ")
+        q = input("\n>> ")
 
-        if query.lower() in ["exit", "quit"]:
+        if q in ["exit", "quit"]:
             break
 
-        response = brain.process(query)
-        print(f"\n[AI]: {response}")
+        print(brain.process(q))
 
 if __name__ == "__main__":
     main()
